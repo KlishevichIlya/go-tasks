@@ -11,6 +11,7 @@ import (
 	"time"
 	"to-do-list/internal/handler/ginhandler"
 	"to-do-list/internal/handler/nethttp"
+	"to-do-list/internal/middleware"
 	"to-do-list/internal/repository/memory"
 	"to-do-list/internal/service"
 
@@ -28,11 +29,18 @@ func main() {
 
 	mux := http.NewServeMux()
 	ginEngine := gin.Default()
+
 	hg.Register(ginEngine)
 	hn.Register(mux)
+
+	httpHandler := middleware.Chain(mux,
+		middleware.Recovery,
+		middleware.Logging,
+	)
+
 	srv := http.Server{
 		Addr:    ":8080",
-		Handler: mux,
+		Handler: httpHandler,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
