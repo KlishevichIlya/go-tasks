@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package task.v1;
+import "google/protobuf/timestamp.proto";
+
+option go_package = "task-manager/proto/task/v1;taskv1";
+
+
+enum TaskStatus {
+    TASK_STATUS_UNSPECIFIED = 0;
+    TASK_STATUS_TODO = 1;
+    TASK_STATUS_IN_PROGRESS = 2;
+    TASK_STATUS_BLOCKED = 3;
+    TASK_STATUS_DONE = 4;
+}
+
+message Task {
+    string id = 1;
+    string title = 2;
+    string description = 3;
+    TaskStatus status = 4;
+    google.protobuf.Timestamp created_at = 5;
+    google.protobuf.Timestamp updated_at = 6;
+}
+
+message CreateTaskRequest {
+    string title = 1;
+    string description = 2;
+}
+
+message CreateTaskResponse {
+    Task task = 1;
+}
+
+message GetTaskRequest {
+    string id = 1;
+}
+
+message GetTaskResponse {
+    Task task = 1;
+}
+
+service TaskService {
+    rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
+    rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
+}
